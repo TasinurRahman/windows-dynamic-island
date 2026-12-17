@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none';" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title></title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="stage">
+    <div id="island-root" class="island compact" data-lighting="cherry-pulse" tabindex="-1">
+      <!-- COMPACT PILL VIEW -->
+      <div id="compact-bar" class="compact-bar" title="Drag to move • Click to expand • Right-click to hide">
+        <div class="compact-left">
+          <div id="pill-eye" class="pill-eyes mood-normal" title="Click me!">
+            <div class="cartoon-eye left">
+              <div class="eye-brow"></div>
+              <div class="eye-sclera">
+                <div class="eye-pupil"><span class="eye-glint"></span></div>
+                <div class="eye-lid-top"></div>
+                <div class="eye-lid-bottom"></div>
+              </div>
+              <span class="eye-tear"></span>
+            </div>
+            <div class="cartoon-eye right">
+              <div class="eye-brow"></div>
+              <div class="eye-sclera">
+                <div class="eye-pupil"><span class="eye-glint"></span></div>
+                <div class="eye-lid-top"></div>
+                <div class="eye-lid-bottom"></div>
+              </div>
+              <span class="eye-tear"></span>
+            </div>
+          </div>
+          <div id="pill-media-logo" class="pill-media-logo hidden"></div>
+          <div id="mini-eq" class="mini-eq hidden">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <span id="compact-status" class="compact-status"></span>
+        </div>
+
+        <div id="compact-center" class="compact-center">
+          <div id="pill-running-apps" class="pill-running-apps hidden"></div>
+          <span id="compact-ticker" class="compact-ticker"></span>
+        </div>
+
+        <div class="compact-right">
+          <span id="compact-dl-badge" class="pill-badge accent hidden">↓</span>
+          <span id="compact-timer-badge" class="pill-badge amber hidden">25:00</span>
+          <div id="compact-bat" class="compact-bat hidden" title="Battery">
+            <span class="bat-shell"><span id="bat-fill" class="bat-fill"></span></span>
+            <span id="bat-pct" class="bat-pct">100%</span>
+          </div>
+          <span id="compact-clock" class="compact-clock">12:00</span>
+        </div>
+      </div>
+
+      <!-- TRANSIENT ALERT BANNER -->
+      <div id="alert-banner" class="alert-banner hidden">
+        <div id="alert-icon" class="alert-icon">•</div>
+        <div class="alert-body">
+          <div id="alert-title" class="alert-title">Alert</div>
+          <div id="alert-desc" class="alert-desc">Details</div>
+        </div>
+        <div id="alert-actions" class="alert-actions"></div>
+      </div>
+
+      <!-- EXPANDED HUB VIEW -->
+      <div id="expanded-panel" class="expanded-panel hidden">
+        <div id="multi-activity-bar" class="multi-activity-bar hidden"></div>
+
+        <div class="hub-header">
+          <div class="tabs" role="tablist">
+            <button class="tab active" data-tab="media">Music</button>
+            <button class="tab" data-tab="apps">Apps</button>
+            <button class="tab" data-tab="usage">Usage</button>
+            <button class="tab" data-tab="system">System</button>
+            <button class="tab" data-tab="timer">Timer</button>
+            <button class="tab" data-tab="more">More</button>
+          </div>
+          <div class="hub-controls">
+            <button id="btn-hide-pill" class="icon-btn" title="Hide Island (move mouse to top to show)">Hide</button>
+            <button id="btn-open-settings" class="icon-btn" title="Settings">Settings</button>
+            <button id="btn-pin" class="icon-btn" title="Keep Open">Pin</button>
+            <button id="btn-collapse" class="icon-btn" title="Collapse (Esc)">▲</button>
+          </div>
+        </div>
+
+        <!-- TAB: MUSIC & VIDEO PLAYER -->
+        <section id="tab-media" class="tab-pane active">
+          <div class="media-card">
+            <div id="media-art" class="media-art">
+              <div id="media-source-logo" class="media-source-logo"></div>
+              <div id="media-app-badge" class="media-app-badge hidden"></div>
+              <div id="media-eq" class="eq-bars">
+                <span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+            <div class="media-info">
+              <div id="media-title" class="media-title">Nothing Playing</div>
+              <div id="media-artist" class="media-artist">Play YouTube, Spotify, or Media Player</div>
+              <div id="media-app" class="media-app">Stopped</div>
+            </div>
+            <div class="media-controls">
+              <button class="media-btn" data-media="prev" title="Previous">⏮</button>
+              <button id="btn-play-pause" class="media-btn primary" data-media="play_pause" title="Play / Pause">▶</button>
+              <button class="media-btn" data-media="next" title="Next">⏭</button>
+            </div>
+          </div>
+
+          <div class="media-progress-wrap">
+            <span id="media-pos" class="time-lbl">0:00</span>
+            <div class="progress-track flex1"><div id="media-progress" class="progress-fill accent"></div></div>
+            <span id="media-dur" class="time-lbl">0:00</span>
+          </div>
+
+          <div class="sliders-card">
+            <div class="slider-row">
+              <button id="btn-mute" class="slider-icon">Vol</button>
+              <span class="slider-label">Volume</span>
+              <input id="rng-volume" type="range" min="0" max="100" value="50" />
+              <span id="val-volume" class="slider-val">--%</span>
+            </div>
+            <div class="slider-row">
+              <span class="slider-icon">Br</span>
+              <span class="slider-label">Brightness</span>
+              <input id="rng-brightness" type="range" min="5" max="100" value="100" />
+              <span id="val-brightness" class="slider-val">--%</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: APP LAUNCHER & QUICK ACTIONS -->
+        <section id="tab-apps" class="tab-pane">
+          <div class="section-row">
+            <span class="section-title">Apps</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button id="btn-toggle-app-search" class="mini-link">+ Search &amp; Pin App</button>
+              <button id="btn-pin-app" class="mini-link">Browse .exe</button>
+            </div>
+          </div>
+          <div id="app-search-drawer" class="app-search-drawer hidden">
+            <input id="inp-app-search" class="mini-search" type="text" placeholder="Search any app (e.g. WhatsApp, Telegram, Photoshop)..." />
+            <div id="app-search-results" class="scroll-list" style="height:105px;margin-top:5px;"></div>
+          </div>
+          <div id="apps-grid" class="apps-grid"></div>
+          <div class="section-title" style="margin-top:8px;">Quick Actions</div>
+          <div class="quick-actions-grid">
+            <button class="qa-btn" id="qa-snip">Screenshot</button>
+            <button class="qa-btn" id="qa-dark">Dark / Light</button>
+            <button class="qa-btn" data-open="wifi settings">Wi-Fi</button>
+            <button class="qa-btn" data-open="bluetooth settings">Bluetooth</button>
+            <button class="qa-btn" data-open="sound settings">Sound</button>
+            <button class="qa-btn" data-open="display settings">Display</button>
+            <button class="qa-btn" data-open="explorer">Files</button>
+            <button class="qa-btn" id="qa-lock">Lock PC</button>
+          </div>
+        </section>
+
+        <!-- TAB: APP USAGE (1D / WEEK / HOURLY + GRAPH) -->
+        <section id="tab-usage" class="tab-pane">
+          <div class="usage-header">
+            <div class="mode-pills">
+              <button class="chip-btn usage-period active" data-period="today">Today (1D)</button>
+              <button class="chip-btn usage-period" data-period="week">Week (7D)</button>
+              <button class="chip-btn usage-period" data-period="hourly">Hourly</button>
+            </div>
+            <span id="usage-total" class="usage-total">0m</span>
+          </div>
+          <div class="usage-graph-box">
+            <canvas id="usage-canvas" width="444" height="72"></canvas>
+          </div>
+          <div id="usage-list" class="usage-list">
+            <div class="empty-hint">Collecting app usage time...</div>
+          </div>
+        </section>
+
+        <!-- TAB: SYSTEM, NETWORK & WEATHER -->
+        <section id="tab-system" class="tab-pane">
+          <div class="hud-grid">
+            <div class="hud-card">
+              <div class="hud-label">CPU</div>
+              <div id="hud-cpu" class="hud-big">0%</div>
+              <div class="progress-track"><div id="bar-cpu" class="progress-fill accent"></div></div>
+            </div>
+            <div class="hud-card">
+              <div class="hud-label">RAM</div>
+              <div id="hud-ram" class="hud-big">0%</div>
+              <div id="hud-ram-sub" class="hud-sub">0 / 0 GB</div>
+              <div class="progress-track"><div id="bar-ram" class="progress-fill accent"></div></div>
+            </div>
+            <div class="hud-card">
+              <div class="hud-label">GPU / Disk</div>
+              <div id="hud-gpu" class="hud-big">--%</div>
+              <div id="hud-disk-sub" class="hud-sub">Disk --%</div>
+            </div>
+            <div class="hud-card">
+              <div class="hud-label">Battery</div>
+              <div id="hud-bat" class="hud-big">--%</div>
+              <div id="hud-bat-sub" class="hud-sub">--</div>
+              <div class="progress-track"><div id="bar-bat" class="progress-fill green"></div></div>
+            </div>
+          </div>
+
+          <div class="sys-split">
+            <div class="sys-box">
+              <div class="hud-label">Network • <span id="net-ssid">Checking...</span></div>
+              <div class="net-rates">
+                <span>↓ <strong id="net-down">0 KB/s</strong></span>
+                <span>↑ <strong id="net-up">0 KB/s</strong></span>
+                <span id="net-sig" class="net-sig">--%</span>
+              </div>
+              <canvas id="net-spark" width="180" height="28"></canvas>
+            </div>
+            <div class="sys-box">
+              <div class="hud-label">Weather <span id="weather-city"></span></div>
+              <div class="weather-row">
+                <span id="weather-icon" class="weather-ico">☀</span>
+                <div>
+                  <div id="weather-temp" class="weather-temp">--°C</div>
+                  <div id="weather-desc" class="hud-sub">Loading...</div>
+                </div>
+                <button id="btn-refresh-weather" class="mini-link" style="margin-left:auto;">↻</button>
+              </div>
+              <div id="weather-extra" class="hud-sub">Humidity -- • Wind --</div>
+            </div>
+          </div>
+          <div id="hud-fg-app" class="hud-fg">Active: --</div>
+        </section>
+
+        <!-- TAB: CLOCK, TIMERS & STOPWATCH -->
+        <section id="tab-timer" class="tab-pane">
+          <div class="timer-top">
+            <span id="full-date-clock" class="date-label">--</span>
+            <div class="mode-pills">
+              <button class="chip-btn timer-mode active" data-tmode="countdown">Timers</button>
+              <button class="chip-btn timer-mode" data-tmode="stopwatch">Stopwatch</button>
+            </div>
+          </div>
+
+          <div id="view-countdown">
+            <div class="focus-presets">
+              <button class="chip-btn focus-preset" data-mins="5">5m</button>
+              <button class="chip-btn focus-preset" data-mins="15">15m</button>
+              <button class="chip-btn focus-preset active" data-mins="25">25m Focus</button>
+              <button class="chip-btn focus-preset" data-mins="45">45m</button>
+            </div>
+            <div id="focus-display" class="focus-display">25:00</div>
+            <div class="focus-actions">
+              <button id="btn-focus-toggle" class="btn-primary-sm">Start</button>
+              <button id="btn-focus-add" class="chip-btn">+ Add Timer</button>
+              <button id="btn-focus-reset" class="chip-btn">Reset</button>
+            </div>
+            <div id="multi-timers-list" class="multi-timers-list"></div>
+          </div>
+
+          <div id="view-stopwatch" class="hidden">
+            <div id="sw-display" class="focus-display">00:00.0</div>
+            <div class="focus-actions">
+              <button id="btn-sw-toggle" class="btn-primary-sm">Start</button>
+              <button id="btn-sw-reset" class="chip-btn">Reset</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: CLIPBOARD, DOWNLOADS, NOTIFICATIONS & SHELF -->
+        <section id="tab-more" class="tab-pane">
+          <div class="more-subtabs">
+            <button class="chip-btn more-sub active" data-sub="clip">Clipboard</button>
+            <button class="chip-btn more-sub" data-sub="notifs">Notifications</button>
+            <button class="chip-btn more-sub" data-sub="downloads">Downloads</button>
+            <button class="chip-btn more-sub" data-sub="colors">Color</button>
+            <button class="chip-btn more-sub" data-sub="shelf">Shelf &amp; Notes</button>
+          </div>
+
+          <div id="sub-clip" class="sub-pane active">
+            <div class="section-row" style="margin-bottom:6px;">
+              <input id="clip-search" class="mini-search" type="text" placeholder="Search clipboard..." />
+              <button id="btn-clear-clip" class="mini-link">Clear Unpinned</button>
+            </div>
+            <div id="clip-list" class="scroll-list"></div>
+          </div>
+
+          <div id="sub-notifs" class="sub-pane">
+            <div class="section-row" style="margin-bottom:6px;">
+              <span id="notif-status-lbl" class="hud-sub">Windows Notification Center</span>
+              <button id="btn-clear-notifs" class="mini-link">Clear</button>
+            </div>
+            <div id="notif-list" class="scroll-list">
+              <div class="empty-hint">No notifications captured yet.</div>
+            </div>
+          </div>
+
+          <div id="sub-downloads" class="sub-pane">
+            <div id="dl-list" class="scroll-list">
+              <div class="empty-hint">No active downloads in Downloads folder.</div>
+            </div>
+          </div>
+
+          <div id="sub-colors" class="sub-pane">
+            <div class="section-row" style="margin-bottom:8px;">
+              <span class="hud-sub">Theme Mode</span>
+              <div class="mode-pills">
+                <button class="chip-btn island-theme-btn" data-theme="system-auto">Auto</button>
+                <button class="chip-btn island-theme-btn" data-theme="black-cherry">Dark</button>
+                <button class="chip-btn island-theme-btn" data-theme="white-cherry">Light</button>
+              </div>
+            </div>
+            <div class="section-row" style="margin-bottom:8px;">
+              <span class="hud-sub">Color Presets</span>
+              <div id="island-color-presets" class="color-swatches"></div>
+            </div>
+            <div class="section-row">
+              <span class="hud-sub">Custom &amp; Screen Dropper</span>
+              <div class="color-drop-controls">
+                <input type="color" id="island-bg-picker" title="Background Color" />
+                <button id="island-drop-bg" class="chip-btn" type="button">Drop BG</button>
+                <input type="color" id="island-accent-picker" title="Accent Color" />
+                <button id="island-drop-accent" class="chip-btn" type="button">Drop Accent</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="sub-shelf" class="sub-pane">
+            <div class="section-row" style="margin-bottom:4px;">
+              <span class="hud-sub">Drop files onto Island</span>
+              <button id="btn-clear-shelf" class="mini-link">Clear</button>
+            </div>
+            <div id="shelf-list" class="scroll-list" style="height:80px;"></div>
+            <textarea id="notes-area" class="notes-area" placeholder="Quick scratchpad..."></textarea>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+  <script src="soundEffects.js"></script>
+  <script src="island.js"></script>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none';" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dynamic Island Settings</title>
+  <style>
+    :root {
+      --bg: #0c0d12;
+      --sidebar: #08090d;
+      --card: rgba(255, 255, 255, 0.045);
+      --border: rgba(255, 30, 77, 0.22);
+      --text: #f3f6fc;
+      --muted: #9aa6bd;
+      --accent: #ff1e4d;
+      --emerald: #34d399;
+      --rose: #fb7185;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .sidebar {
+      width: 210px;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 18px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .brand {
+      font-size: 14px;
+      font-weight: 700;
+      padding: 4px 10px 14px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%; background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-item:hover { background: rgba(255, 255, 255, 0.05); color: #fff; }
+    .nav-item.active { background: rgba(255, 30, 77, 0.18); color: var(--accent); }
+    .content {
+      flex: 1;
+      padding: 22px 26px;
+      overflow-y: auto;
+    }
+    .page { display: none; }
+    .page.active { display: block; }
+    h1 { font-size: 20px; margin-bottom: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .row:last-child { border-bottom: none; }
+    .row-info strong { display: block; font-size: 13px; }
+    .row-info span { font-size: 11.5px; color: var(--muted); }
+    input[type="text"], input[type="number"], select {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      color: var(--text);
+      font-size: 12px;
+      min-width: 190px;
+      outline: none;
+    }
+    input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+    input[type="range"] { width: 160px; accent-color: var(--accent); }
+    .themes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .theme-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      cursor: pointer;
+      text-align: center;
+      background: var(--card);
+    }
+    .theme-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .theme-preview {
+      height: 28px;
+      border-radius: 999px;
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      font-size: 10px;
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+    .theme-name { font-size: 11.5px; font-weight: 600; }
+    .btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn.danger { background: rgba(251, 113, 133, 0.2); border-color: var(--rose); color: #fecdd3; }
+    .save-toast {
+      position: fixed; bottom: 16px; right: 20px;
+      background: var(--emerald); color: #042f1c;
+      font-weight: 700; font-size: 12px; padding: 7px 14px;
+      border-radius: 999px; opacity: 0; transition: opacity 0.25s ease;
+    }
+    .save-toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-dot"></span>Dynamic Island</div>
+    <button class="nav-item active" data-page="general">General</button>
+    <button class="nav-item" data-page="appearance">Themes &amp; Lighting</button>
+    <button class="nav-item" data-page="animations">Animations</button>
+    <button class="nav-item" data-page="modules">Modules</button>
+    <button class="nav-item" data-page="privacy">Privacy</button>
+    <button class="nav-item" data-page="shortcuts">Keyboard Shortcuts</button>
+    <button class="nav-item" data-page="about">About</button>
+  </aside>
+
+  <main class="content">
+    <section id="page-general" class="page active">
+      <h1>General</h1>
+      <div class="card">
+        <div class="row">
+          <div class="row-info"><strong>Start with Windows</strong><span>Launch Dynamic Island automatically on sign-in</span></div>
+          <input type="checkbox" id="s-startWithWindows" />
+        </div>
+        <div class="row">
+          <div class="row-info"><strong>Enable Sound Effects</strong><span>Subtle audio feedback on alerts and timers</span></div>
+          <input type="checkbox" id="s-soundEffects" />
+        </div>
+        <div class="row">
+          <div class="row-info"><strong>Auto-Expand on Music</strong><span>Expand music player when a new track starts</span></div>
+          <input type="checkbox" id="s-autoExpandMusic" />
+        </div>
+        <div class="row">
+          <div class="row-info"><strong>Notification Duration (seconds)</strong><span>How long toast alerts stay expanded</span></div>
+          <input type="number" id="s-notificationDurationSec" min="2" max="20" />
+        </div>
+        <div class="row">
+          <div class="row-info"><strong>Weather City</strong><span>Leave blank for automatic location</span></div>
+          <input type="text" id="s-weatherCity" placeholder="e.g. Dhaka, London" />
+        </div>
+        <div class="row">
+          <div class="row-info"><strong>Downloads Folder</strong><span>Folder watched for active browser downloads</span></div>
+          <input type="text" id="s-downloadsFolder" />
+        </div>
+      </div>
+    </section>
+
+    <section id="page-appearance" class="page">
+      <h1>Themes &amp; Lighting</h1>
+      <div id="themes-grid" class="themes-grid"></div>
+      <div class="card">
+        <div class="row">
+          <div class="row-info"><strong>Crazy Lighting Mode</strong><span>Animated edge aura around the Dynamic Island</span></div>
+          <select id="s-lightingMode">
+            <option value="cherry-pulse">Cherry Red Pulse</option>
+            <option value="rgb-aurora">RGB Aurora Spin</option>
+            <option value="neon-breath">Neon Breath</option>
+            <option value="off">Off</option>
+          </select>
+        </div>
+        <div class="row">
+          <div class="row-info"><strong>Island Position</strong><span>Screen anchor position</span></div>
+          <select id="s-islandPosition">
+            <option value="top-center">Top Center</option>
+            <option value="top-left">Top Left</option>
+            <option value="top-right">Top Right</option>
+            <option value="bottom-center">Bottom Center</option>
+          </select>
+        </div>
+        <div class="row">
+          <div class="row-info"><strong>Edge Offset (px)</strong><span>Distance from top/bottom edge</span></div>
+          <input type="range" id="s-topOffset" min="0" max="80" />
+        </div>
+        <div class="row">
+          <div class="row-info"><strong>Corner Radius (px)</strong><span>Expanded pill corner roundness</span></div>
+          <input type="range" id="s-cornerRadius" min="12" max="36" />
+        </div>
+        <div class="row">
+          <div class="row-info"><strong>Shadow Intensity</strong><span>Drop shadow depth</span></div>
+          <input type="range" id="s-shadowIntensity" min="0" max="1" step="0.05" />
+        </div>
+        <div class="row">
+          <div class="row-info"><strong>Font Size (px)</strong><span>UI base font size</span></div>
+          <input type="range" id="s-fontSize" min="10" max="15" />
+        </div>
+        <div class="row">
+          <div class="row-info"><strong>Color Presets &amp; Eyedropper</strong><span>Pick a preset color or click anywhere on screen to copy its color</span></div>
+          <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end;">
+            <div id="color-presets" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;"></div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <label style="font-size:11px;color:#94a3b8;">BG</label>
+              <input type="color" id="s-bgColor" />
+              <button class="btn" id="btn-eyedrop-bg" type="button" title="Pick background color from screen">Dropper BG</button>
+              <label style="font-size:11px;color:#94a3b8;">Accent</label>
+              <input type="color" id="s-accentColor" />
+              <button class="btn" id="btn-eyedrop-accent" type="button" title="Pick accent color from screen">Dropper Accent</button>
+              <input type="range" id="s-transparency" min="0.4" max="1" step="0.02" title="Opacity" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-animations" class="page">
+      <h1>Animations</h1>
+      <div class="card">
+        <div class="row">
+          <div class="row-info"><strong>Animation Speed</strong><span>0.5× (Slow) to 1.8× (Snappy)</span></div>
+          <input type="range" id="s-animationSpeed" min="0.5" max="1.8" step="0.1" />
+        </div>
+        <div class="row">
+          <div class="row-info"><strong>Spring Intensity</strong><span>Physical bounce responsiveness</span></div>
+          <input type="range" id="s-animationIntensity" min="0.5" max="1.5" step="0.1" />
+        </div>
+      </div>
+    </section>
+
+    <section id="page-modules" class="page">
+      <h1>Modules</h1>
+      <div class="card" id="modules-card"></div>
+    </section>
+
+    <section id="page-privacy" class="page">
+      <h1>Privacy</h1>
+      <div class="card">
+        <div class="row">
+          <div class="row-info"><strong>Clipboard History Monitoring</strong><span>Store copied text locally for quick access</span></div>
+          <input type="checkbox" id="p-clipboardMonitoring" />
+        </div>
+        <div class="row">
+          <div class="row-info"><strong>Clipboard History Limit</strong><span>Maximum saved items</span></div>
+          <input type="number" id="p-clipboardLimit" min="5" max="100" />
+        </div>
+        <div class="row">
+          <div class="row-info"><strong>Windows Notification Integration</strong><span>Mirror incoming toast notifications</span></div>
+          <input type="checkbox" id="p-notificationIntegration" />
+        </div>
+        <div class="row">
+          <div class="row-info"><strong>Download Folder Monitoring</strong><span>Show active downloads from your Downloads folder</span></div>
+          <input type="checkbox" id="p-downloadMonitoring" />
+        </div>
+        <div class="row">
+          <div class="row-info"><strong>Clear Local History</strong><span>Wipes saved clipboard items (including pinned)</span></div>
+          <button id="btn-wipe-clip" class="btn danger">Wipe Clipboard History</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-shortcuts" class="page">
+      <h1>Keyboard Shortcuts</h1>
+      <div class="card">
+        <div class="row"><div class="row-info"><strong>Toggle Island</strong></div><input type="text" id="sc-toggleIsland" /></div>
+        <div class="row"><div class="row-info"><strong>Open Music Controls</strong></div><input type="text" id="sc-openMusic" /></div>
+        <div class="row"><div class="row-info"><strong>Open Timer</strong></div><input type="text" id="sc-openTimer" /></div>
+        <div class="row"><div class="row-info"><strong>Open System Monitor</strong></div><input type="text" id="sc-openSystem" /></div>
+        <div class="row"><div class="row-info"><strong>Hide / Show Island</strong></div><input type="text" id="sc-hideIsland" /></div>
+      </div>
+    </section>
+
+    <section id="page-about" class="page">
+      <h1>About</h1>
+      <div class="card">
+        <div class="row">
+          <div class="row-info"><strong>Windows Dynamic Island</strong><span>Auto Dark/Light • Black + Cherry Red &amp; White + Cherry Red</span></div>
+          <span>v2.0.0</span>
+        </div>
+        <div class="row">
+          <div class="row-info"><strong>Restore Default Apps</strong><span>Bring back unpinned default apps in the dock</span></div>
+          <button id="btn-restore-apps" class="btn">Restore Default Apps</button>
+        </div>
+        <div class="row">
+          <div class="row-info"><strong>Reset Settings</strong><span>Restore default theme, lighting, and preferences</span></div>
+          <button id="btn-reset-all" class="btn danger">Reset to Defaults</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="save-toast" class="save-toast">Saved</div>
+  <script src="settings.js"></script>
+</body>
+</html>

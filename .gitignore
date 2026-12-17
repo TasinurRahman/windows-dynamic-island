@@ -1,0 +1,10 @@
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+dist/
+build/
+.dynamic-island/
+*.log
+.DS_Store
+Thumbs.db
