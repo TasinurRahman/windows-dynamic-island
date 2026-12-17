@@ -24,9 +24,13 @@ A sleek, Apple-inspired **Dynamic Island** for **Windows 10 & Windows 11**, buil
 
 ## Screenshots
 
-| Compact Pill | Eyes & Running Apps |
+| Compact Pill | Music & Brightness Controls |
 | :---: | :---: |
-| ![Compact Pill](assets/screenshots/compact-pill.png) | ![Eyes Pill](assets/screenshots/eyes-pill.png) |
+| ![Compact Pill](assets/screenshots/compact-pill.png) | ![Music Controls](assets/screenshots/music-controls.png) |
+
+| Color Studio & Screen Dropper | App Usage Analytics (1D / 7D / Hourly) |
+| :---: | :---: |
+| ![Color Studio](assets/screenshots/color-studio.png) | ![Usage Analytics](assets/screenshots/usage-analytics.png) |
 
 | Apps & Quick Actions | Search & Pin Any Windows App |
 | :---: | :---: |
