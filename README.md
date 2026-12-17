@@ -2,7 +2,7 @@
 
 A sleek, Apple-inspired **Dynamic Island** for **Windows 10 & Windows 11**, built with Electron and a native Python/Win32 system bridge.
 
-![Dynamic Island Apps Dock](assets/screenshots/apps-dock.png)
+![Windows Dynamic Island](assets/screenshots/music-controls.png)
 
 ## Highlights & Features
 
@@ -31,10 +31,6 @@ A sleek, Apple-inspired **Dynamic Island** for **Windows 10 & Windows 11**, buil
 | Color Studio & Screen Dropper | App Usage Analytics (1D / 7D / Hourly) |
 | :---: | :---: |
 | ![Color Studio](assets/screenshots/color-studio.png) | ![Usage Analytics](assets/screenshots/usage-analytics.png) |
-
-| Apps & Quick Actions | Search & Pin Any Windows App |
-| :---: | :---: |
-| ![Apps Dock](assets/screenshots/apps-dock.png) | ![App Search](assets/screenshots/app-search.jpg) |
 
 ---
 
