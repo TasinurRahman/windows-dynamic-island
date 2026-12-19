@@ -1043,30 +1043,26 @@ window.islandAPI.onBridgeEvent((evt) => {
         if (prevCharging !== null && prevCharging !== s.charging) {
           if (s.charging) {
             window.soundFX?.playCharging();
-            setEyeMood("peace", 4200, false);
             island.classList.remove("charging-flash");
             void island.offsetWidth;
             island.classList.add("charging-flash");
-            setTimeout(() => island.classList.remove("charging-flash"), 2300);
-            showTransientAlert({ iconHtml: BOLT_SVG, title: "Charging Started", desc: `Battery at ${s.battery_pct}%`, autoHideMs: 3600, isNotification: true });
+            setTimeout(() => island.classList.remove("charging-flash"), 1800);
+            showTransientAlert({ iconHtml: BOLT_SVG, title: "Charging", desc: `Battery at ${s.battery_pct}%`, autoHideMs: 2200, isNotification: true });
           } else {
-            setEyeMood(Math.random() < 0.5 ? "angry" : "cry", 3800, false);
-            showTransientAlert({ iconHtml: BAT_SVG, title: "On Battery", desc: `${s.battery_pct}% remaining${remText}`, autoHideMs: 3200, isNotification: true });
+            showTransientAlert({ iconHtml: BAT_SVG, title: "Not Charging", desc: `${s.battery_pct}% remaining${remText}`, autoHideMs: 2200, isNotification: true });
           }
         }
         prevCharging = s.charging;
 
         if (!s.charging && s.battery_pct <= 15 && !lowBatWarned) {
           lowBatWarned = true;
-          setEyeMood("cry", 4200, false);
-          showTransientAlert({ iconHtml: WARN_SVG, title: "Low Battery", desc: `${s.battery_pct}% remaining — connect charger`, autoHideMs: 5500, isNotification: true });
+          showTransientAlert({ iconHtml: WARN_SVG, title: "Low Battery", desc: `${s.battery_pct}% remaining — connect charger`, autoHideMs: 4500, isNotification: true });
         } else if (s.battery_pct > 20) {
           lowBatWarned = false;
         }
         if (s.charging && s.battery_pct === 100 && !fullBatWarned) {
           fullBatWarned = true;
-          setEyeMood("peace", 4200, false);
-          showTransientAlert({ iconHtml: CHECK_SVG, title: "Fully Charged", desc: "Battery reached 100%", autoHideMs: 4000, isNotification: true });
+          showTransientAlert({ iconHtml: CHECK_SVG, title: "Fully Charged", desc: "Battery reached 100%", autoHideMs: 2600, isNotification: true });
         } else if (s.battery_pct < 98) {
           fullBatWarned = false;
         }
@@ -1343,6 +1339,8 @@ document.getElementById("btn-sw-reset").addEventListener("click", () => {
   document.getElementById("sw-display").textContent = "00:00.0";
 });
 
+const PIN_SVG = `<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M16 3l5 5-2 2-1-1-4 4 1 4-2 2-3.5-3.5L5 20l-1-1 4.5-4.5L5 11l2-2 4 1 4-4-1-1z"/></svg>`;
+
 // Clipboard, Notifications, Downloads, Shelf
 function renderClipboard() {
   const list = document.getElementById("clip-list");
@@ -1356,24 +1354,40 @@ function renderClipboard() {
   for (const item of items) {
     const row = document.createElement("div");
     row.className = "list-row";
+    if (item.pinned) {
+      const pinIco = document.createElement("span");
+      pinIco.className = "clip-pin-ico";
+      pinIco.title = "Pinned";
+      pinIco.innerHTML = PIN_SVG;
+      row.appendChild(pinIco);
+    }
     const span = document.createElement("span");
     span.className = "row-text";
-    span.textContent = (item.pinned ? "[Pinned] " : "") + item.text;
+    span.textContent = item.text;
     span.title = item.text;
 
     const pinB = document.createElement("button");
-    pinB.className = "mini-link";
+    pinB.className = "clip-btn" + (item.pinned ? " pinned" : "");
     pinB.textContent = item.pinned ? "Unpin" : "Pin";
     pinB.onclick = () => window.islandAPI.pinClipboard(item.id);
 
     const copyB = document.createElement("button");
-    copyB.className = "mini-link";
+    copyB.className = "clip-btn";
     copyB.textContent = "Copy";
-    copyB.onclick = () => window.islandAPI.copyClipboard(item.text);
+    copyB.onclick = async () => {
+      await window.islandAPI.copyClipboard(item.text);
+      copyB.textContent = "Copied";
+      copyB.classList.add("copied");
+      setTimeout(() => {
+        copyB.textContent = "Copy";
+        copyB.classList.remove("copied");
+      }, 1400);
+    };
 
     const delB = document.createElement("button");
-    delB.className = "mini-link";
+    delB.className = "clip-btn";
     delB.textContent = "✕";
+    delB.title = "Delete";
     delB.onclick = () => window.islandAPI.deleteClipboard(item.id);
 
     row.append(span, pinB, copyB, delB);
