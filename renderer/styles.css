@@ -92,18 +92,18 @@ html, body {
   background: conic-gradient(
     from var(--glow-angle),
     transparent 0deg,
-    #ff1e4d 55deg,
-    #ff8fa3 105deg,
-    #ff1e4d 160deg,
+    var(--light-color, var(--accent)) 55deg,
+    color-mix(in srgb, var(--light-color, var(--accent)) 65%, #ffffff) 105deg,
+    var(--light-color, var(--accent)) 160deg,
     transparent 215deg,
-    #c9184a 290deg,
+    color-mix(in srgb, var(--light-color, var(--accent)) 72%, #000000) 290deg,
     transparent 360deg
   );
   animation: rotateGlow 3.2s linear infinite;
 }
 
 .island[data-lighting="cherry-pulse"] {
-  border-color: rgba(255, 30, 77, 0.5);
+  border-color: color-mix(in srgb, var(--light-color, var(--accent)) 52%, transparent);
 }
 
 .island[data-lighting="rgb-aurora"]::before {
@@ -127,11 +127,11 @@ html, body {
 
 .island[data-lighting="neon-breath"]::before {
   opacity: 0.95;
-  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  background: linear-gradient(90deg, transparent, var(--light-color, var(--accent)), transparent);
 }
 
 .island[data-lighting="neon-breath"] {
-  border-color: var(--accent);
+  border-color: var(--light-color, var(--accent));
 }
 
 .island[data-lighting="off"]::before {
@@ -862,6 +862,21 @@ input, textarea { user-select: text; font-family: inherit; }
   display: flex;
   align-items: center;
   gap: 5px;
+}
+.color-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+.color-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 7px;
+  border-radius: 9px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
 }
 .color-drop-controls input[type="color"] {
   width: 24px;

@@ -228,16 +228,22 @@
           <input type="range" id="s-fontSize" min="10" max="15" />
         </div>
         <div class="row">
-          <div class="row-info"><strong>Color Presets &amp; Eyedropper</strong><span>Pick a preset color or click anywhere on screen to copy its color</span></div>
+          <div class="row-info"><strong>Color Presets &amp; Screen Dropper</strong><span>Customize Side Light, Background, Box &amp; Text — or Drop from anywhere on screen</span></div>
           <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end;">
             <div id="color-presets" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;"></div>
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+              <label style="font-size:11px;color:#94a3b8;">Light</label>
+              <input type="color" id="s-lightColor" />
+              <button class="btn" id="btn-eyedrop-light" type="button">Drop</button>
               <label style="font-size:11px;color:#94a3b8;">BG</label>
               <input type="color" id="s-bgColor" />
-              <button class="btn" id="btn-eyedrop-bg" type="button" title="Pick background color from screen">Dropper BG</button>
-              <label style="font-size:11px;color:#94a3b8;">Accent</label>
-              <input type="color" id="s-accentColor" />
-              <button class="btn" id="btn-eyedrop-accent" type="button" title="Pick accent color from screen">Dropper Accent</button>
+              <button class="btn" id="btn-eyedrop-bg" type="button">Drop</button>
+              <label style="font-size:11px;color:#94a3b8;">Box</label>
+              <input type="color" id="s-cardColor" />
+              <button class="btn" id="btn-eyedrop-card" type="button">Drop</button>
+              <label style="font-size:11px;color:#94a3b8;">Text</label>
+              <input type="color" id="s-textColor" />
+              <button class="btn" id="btn-eyedrop-text" type="button">Drop</button>
               <input type="range" id="s-transparency" min="0.4" max="1" step="0.02" title="Opacity" />
             </div>
           </div>

@@ -141,6 +141,18 @@ function startSystemBridge(cmdIdx = 0) {
           }
           continue;
         }
+        if (evt.type === "screen_color_picked") {
+          if (evt.color && evt.field) {
+            const patch = { theme: "custom", [evt.field]: evt.color };
+            if (evt.field === "lightColor") patch.accentColor = evt.color;
+            currentSettings = saveSettings(patch);
+            sendToRenderer("settings-updated", { settings: currentSettings, systemDark: nativeTheme.shouldUseDarkColors });
+            sendToSettings("settings-updated", { settings: currentSettings, systemDark: nativeTheme.shouldUseDarkColors });
+          }
+          sendToRenderer("bridge-event", evt);
+          sendToSettings("bridge-event", evt);
+          continue;
+        }
         sendToRenderer("bridge-event", evt);
         if (evt.type === "bridge_ready") {
           sendBridgeCommand({ action: "get_state" });
@@ -428,6 +440,7 @@ function registerIpc() {
     "get_app_icon",
     "get_app_icons_batch",
     "get_start_apps",
+    "pick_screen_color",
   ]);
   ipcMain.handle("bridge-command", (_evt, payload) => {
     if (!payload || typeof payload !== "object" || !ALLOWED_BRIDGE_ACTIONS.has(payload.action)) {

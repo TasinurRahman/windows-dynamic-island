@@ -124,7 +124,9 @@ function populateFields() {
     "shadowIntensity",
     "fontSize",
     "bgColor",
-    "accentColor",
+    "lightColor",
+    "cardColor",
+    "textColor",
     "transparency",
     "animationSpeed",
     "animationIntensity",
@@ -165,17 +167,22 @@ function bindLiveInputs() {
     "shadowIntensity",
     "fontSize",
     "bgColor",
-    "accentColor",
+    "lightColor",
+    "cardColor",
+    "textColor",
     "transparency",
     "animationSpeed",
     "animationIntensity",
   ]) {
     const el = document.getElementById(`s-${k}`);
+    if (!el) continue;
     const ev = el.tagName === "INPUT" && el.type === "text" ? "change" : "input";
     el.addEventListener(ev, async () => {
       const val = el.type === "range" || el.type === "number" ? parseFloat(el.value) : el.value;
-      if (k === "bgColor" || k === "accentColor") {
-        await savePatch({ theme: "custom", [k]: val });
+      if (k === "bgColor" || k === "lightColor" || k === "cardColor" || k === "textColor") {
+        const patch = { theme: "custom", [k]: val };
+        if (k === "lightColor") patch.accentColor = val;
+        await savePatch(patch);
         renderThemes();
         renderColorPresets();
       } else {
@@ -184,27 +191,29 @@ function bindLiveInputs() {
     });
   }
 
-  async function pickScreenColor(field, inputId) {
-    if (typeof window.EyeDropper !== "function") {
-      showSaved("Eyedropper not supported");
-      return;
-    }
-    try {
-      const dropper = new window.EyeDropper();
-      const res = await dropper.open();
-      if (res?.sRGBHex) {
-        document.getElementById(inputId).value = res.sRGBHex;
-        await savePatch({ theme: "custom", [field]: res.sRGBHex });
+  function pickScreenColor(field) {
+    showSaved("Click anywhere on screen...");
+    window.islandAPI.sendBridge({ action: "pick_screen_color", field });
+  }
+  document.getElementById("btn-eyedrop-light")?.addEventListener("click", () => pickScreenColor("lightColor"));
+  document.getElementById("btn-eyedrop-bg")?.addEventListener("click", () => pickScreenColor("bgColor"));
+  document.getElementById("btn-eyedrop-card")?.addEventListener("click", () => pickScreenColor("cardColor"));
+  document.getElementById("btn-eyedrop-text")?.addEventListener("click", () => pickScreenColor("textColor"));
+
+  window.islandAPI.onBridgeEvent((evt) => {
+    if (evt?.type === "screen_color_picked") {
+      if (evt.color && evt.field) {
+        const el = document.getElementById(`s-${evt.field}`);
+        if (el) el.value = evt.color;
+        settings = { ...settings, theme: "custom", [evt.field]: evt.color };
         renderThemes();
         renderColorPresets();
-        showSaved(`Picked ${res.sRGBHex}`);
+        showSaved(`Picked ${evt.color}`);
+      } else if (evt.cancelled) {
+        showSaved("Dropper cancelled");
       }
-    } catch {
-      // User cancelled eyedropper with Esc
     }
-  }
-  document.getElementById("btn-eyedrop-bg")?.addEventListener("click", () => pickScreenColor("bgColor", "s-bgColor"));
-  document.getElementById("btn-eyedrop-accent")?.addEventListener("click", () => pickScreenColor("accentColor", "s-accentColor"));
+  });
 
   for (const k of ["clipboardMonitoring", "notificationIntegration", "downloadMonitoring"]) {
     document.getElementById(`p-${k}`).addEventListener("change", (e) => savePatch({ privacy: { [k]: e.target.checked } }));

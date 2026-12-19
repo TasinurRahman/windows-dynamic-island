@@ -166,24 +166,39 @@ function applySettings(cfg, isSysDark = systemDark) {
   const root = document.documentElement.style;
 
   const customBg = cfg.bgColor || "#050507";
-  const customAccent = cfg.accentColor || "#ff1e4d";
+  const customLight = cfg.lightColor || cfg.accentColor || "#ff1e4d";
+  const customCard = cfg.cardColor || "";
+  const customText = cfg.textColor || "";
   const bgRgb = useCustom ? hexToRgb(customBg) : null;
-  const accentRgb = useCustom ? hexToRgb(customAccent) : null;
+  const lightRgb = useCustom ? hexToRgb(customLight) : null;
+  const cardRgb = useCustom ? hexToRgb(customCard) : null;
+  const textRgb = useCustom ? hexToRgb(customText) : null;
   const isCustomLight = bgRgb ? (0.299 * bgRgb.r + 0.587 * bgRgb.g + 0.114 * bgRgb.b) / 255 > 0.58 : false;
 
   root.setProperty("--bg", useCustom ? customBg : (theme.bg || "#050507"));
-  root.setProperty("--accent", useCustom ? customAccent : (theme.accent || "#ff1e4d"));
-  root.setProperty("--text", useCustom ? (isCustomLight ? "#0f172a" : "#ffffff") : (theme.text || "#ffffff"));
-  root.setProperty("--muted", useCustom ? (isCustomLight ? "#475569" : "#b8a8ae") : (theme.muted || "#b8a8ae"));
+  root.setProperty("--accent", useCustom ? customLight : (theme.accent || "#ff1e4d"));
+  root.setProperty("--light-color", useCustom ? customLight : (theme.accent || "#ff1e4d"));
+  root.setProperty(
+    "--text",
+    useCustom ? (customText || (isCustomLight ? "#0f172a" : "#ffffff")) : (theme.text || "#ffffff")
+  );
+  root.setProperty(
+    "--muted",
+    useCustom
+      ? (textRgb ? `rgba(${textRgb.r},${textRgb.g},${textRgb.b},0.68)` : (isCustomLight ? "#475569" : "#b8a8ae"))
+      : (theme.muted || "#b8a8ae")
+  );
   root.setProperty(
     "--border",
-    useCustom && accentRgb
-      ? `rgba(${accentRgb.r},${accentRgb.g},${accentRgb.b},0.42)`
+    useCustom && lightRgb
+      ? `rgba(${lightRgb.r},${lightRgb.g},${lightRgb.b},0.46)`
       : (theme.border || "rgba(255,30,77,0.34)")
   );
   root.setProperty(
     "--card-bg",
-    useCustom ? (isCustomLight ? "rgba(15,23,42,0.06)" : "rgba(255,255,255,0.055)") : (theme.cardBg || "rgba(255,255,255,0.055)")
+    useCustom
+      ? (cardRgb ? `rgba(${cardRgb.r},${cardRgb.g},${cardRgb.b},0.82)` : (isCustomLight ? "rgba(15,23,42,0.06)" : "rgba(255,255,255,0.055)"))
+      : (theme.cardBg || "rgba(255,255,255,0.055)")
   );
   root.setProperty("--opacity", String(useCustom ? (cfg.transparency ?? 0.97) : (theme.opacity ?? 0.97)));
   root.setProperty("--shadow-alpha", String(cfg.shadowIntensity ?? 0.65));
@@ -201,14 +216,14 @@ function applySettings(cfg, isSysDark = systemDark) {
 }
 
 const ISLAND_COLOR_PRESETS = [
-  { name: "Cherry Red", accent: "#ff1e4d", bg: "#050507" },
-  { name: "Sky Cyan", accent: "#38bdf8", bg: "#060b14" },
-  { name: "Neon Purple", accent: "#a855f7", bg: "#0b0714" },
-  { name: "Emerald", accent: "#34d399", bg: "#05110c" },
-  { name: "Sunset", accent: "#f97316", bg: "#140905" },
-  { name: "Solar Gold", accent: "#eab308", bg: "#120f05" },
-  { name: "Hot Pink", accent: "#ec4899", bg: "#14060e" },
-  { name: "Frost White", accent: "#ff1e4d", bg: "#f8fafc" },
+  { name: "Cherry Red", accent: "#ff1e4d", bg: "#050507", card: "#141418", text: "#ffffff" },
+  { name: "Sky Cyan", accent: "#38bdf8", bg: "#060b14", card: "#0f1a2c", text: "#f0f9ff" },
+  { name: "Neon Purple", accent: "#a855f7", bg: "#0b0714", card: "#181029", text: "#faf5ff" },
+  { name: "Emerald", accent: "#34d399", bg: "#05110c", card: "#0d241b", text: "#ecfdf5" },
+  { name: "Sunset", accent: "#f97316", bg: "#140905", card: "#24120b", text: "#fff7ed" },
+  { name: "Solar Gold", accent: "#eab308", bg: "#120f05", card: "#211c0a", text: "#fefce8" },
+  { name: "Hot Pink", accent: "#ec4899", bg: "#14060e", card: "#260d1b", text: "#fdf2f8" },
+  { name: "Frost White", accent: "#ff1e4d", bg: "#f8fafc", card: "#e2e8f0", text: "#0f172a" },
 ];
 
 function renderIslandColors(cfg = currentSettings) {
@@ -221,15 +236,27 @@ function renderIslandColors(cfg = currentSettings) {
     b.title = p.name;
     b.className =
       "color-swatch-btn" +
-      (cfg.theme === "custom" && cfg.accentColor === p.accent && cfg.bgColor === p.bg ? " active" : "");
+      (cfg.theme === "custom" && (cfg.lightColor || cfg.accentColor) === p.accent && cfg.bgColor === p.bg ? " active" : "");
     b.style.background = `linear-gradient(135deg, ${p.bg} 45%, ${p.accent} 45%)`;
-    b.onclick = () => window.islandAPI.saveSettings({ theme: "custom", bgColor: p.bg, accentColor: p.accent });
+    b.onclick = () =>
+      window.islandAPI.saveSettings({
+        theme: "custom",
+        bgColor: p.bg,
+        accentColor: p.accent,
+        lightColor: p.accent,
+        cardColor: p.card,
+        textColor: p.text,
+      });
     wrap.appendChild(b);
   }
+  const lightIn = document.getElementById("island-light-picker");
   const bgIn = document.getElementById("island-bg-picker");
-  const acIn = document.getElementById("island-accent-picker");
-  if (bgIn && cfg.bgColor) bgIn.value = cfg.bgColor;
-  if (acIn && cfg.accentColor) acIn.value = cfg.accentColor;
+  const cardIn = document.getElementById("island-card-picker");
+  const textIn = document.getElementById("island-text-picker");
+  if (lightIn) lightIn.value = cfg.lightColor || cfg.accentColor || "#ff1e4d";
+  if (bgIn) bgIn.value = cfg.bgColor || "#050507";
+  if (cardIn) cardIn.value = cfg.cardColor || "#141418";
+  if (textIn) textIn.value = cfg.textColor || "#ffffff";
   document.querySelectorAll(".island-theme-btn").forEach((btn) => {
     btn.classList.toggle("active", (cfg.theme || "system-auto") === btn.dataset.theme);
   });
@@ -238,23 +265,26 @@ function renderIslandColors(cfg = currentSettings) {
 document.querySelectorAll(".island-theme-btn").forEach((btn) => {
   btn.addEventListener("click", () => window.islandAPI.saveSettings({ theme: btn.dataset.theme }));
 });
+document.getElementById("island-light-picker")?.addEventListener("input", (e) => {
+  window.islandAPI.saveSettings({ theme: "custom", lightColor: e.target.value, accentColor: e.target.value });
+});
 document.getElementById("island-bg-picker")?.addEventListener("input", (e) => {
   window.islandAPI.saveSettings({ theme: "custom", bgColor: e.target.value });
 });
-document.getElementById("island-accent-picker")?.addEventListener("input", (e) => {
-  window.islandAPI.saveSettings({ theme: "custom", accentColor: e.target.value });
+document.getElementById("island-card-picker")?.addEventListener("input", (e) => {
+  window.islandAPI.saveSettings({ theme: "custom", cardColor: e.target.value });
 });
-async function runIslandDropper(field) {
-  if (typeof window.EyeDropper !== "function") return;
-  try {
-    const res = await new window.EyeDropper().open();
-    if (res?.sRGBHex) {
-      await window.islandAPI.saveSettings({ theme: "custom", [field]: res.sRGBHex });
-    }
-  } catch {}
+document.getElementById("island-text-picker")?.addEventListener("input", (e) => {
+  window.islandAPI.saveSettings({ theme: "custom", textColor: e.target.value });
+});
+function runIslandDropper(field) {
+  document.getElementById("dropper-hint")?.classList.remove("hidden");
+  window.islandAPI.sendBridge({ action: "pick_screen_color", field });
 }
+document.getElementById("island-drop-light")?.addEventListener("click", () => runIslandDropper("lightColor"));
 document.getElementById("island-drop-bg")?.addEventListener("click", () => runIslandDropper("bgColor"));
-document.getElementById("island-drop-accent")?.addEventListener("click", () => runIslandDropper("accentColor"));
+document.getElementById("island-drop-card")?.addEventListener("click", () => runIslandDropper("cardColor"));
+document.getElementById("island-drop-text")?.addEventListener("click", () => runIslandDropper("textColor"));
 
 let closeAnimTimer = null;
 function setExpanded(expand) {
@@ -878,6 +908,10 @@ window.islandAPI.onBridgeEvent((evt) => {
     case "apps_list":
       installedApps = evt.apps || [];
       renderAppsDock();
+      break;
+
+    case "screen_color_picked":
+      document.getElementById("dropper-hint")?.classList.add("hidden");
       break;
 
     case "start_apps":

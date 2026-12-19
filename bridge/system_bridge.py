@@ -29,6 +29,7 @@ from win_hud import (
 USAGE_FILE = Path.home() / ".dynamic-island" / "app_usage.json"
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
+gdi32 = ctypes.WinDLL("gdi32", use_last_error=True)
 kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
 
 WH_MOUSE_LL = 14
@@ -45,6 +46,16 @@ user32.CallNextHookEx.argtypes = [wintypes.HANDLE, ctypes.c_int, wintypes.WPARAM
 user32.CallNextHookEx.restype = ctypes.c_ssize_t
 user32.GetMessageW.argtypes = [ctypes.POINTER(wintypes.MSG), wintypes.HWND, wintypes.UINT, wintypes.UINT]
 user32.GetMessageW.restype = ctypes.c_int
+user32.GetCursorPos.argtypes = [ctypes.POINTER(wintypes.POINT)]
+user32.GetCursorPos.restype = wintypes.BOOL
+user32.GetDC.argtypes = [wintypes.HWND]
+user32.GetDC.restype = wintypes.HDC
+user32.ReleaseDC.argtypes = [wintypes.HWND, wintypes.HDC]
+user32.ReleaseDC.restype = ctypes.c_int
+user32.GetAsyncKeyState.argtypes = [ctypes.c_int]
+user32.GetAsyncKeyState.restype = ctypes.c_short
+gdi32.GetPixel.argtypes = [wintypes.HDC, ctypes.c_int, ctypes.c_int]
+gdi32.GetPixel.restype = wintypes.DWORD
 kernel32.GetModuleHandleW.argtypes = [wintypes.LPCWSTR]
 kernel32.GetModuleHandleW.restype = wintypes.HANDLE
 
@@ -214,6 +225,7 @@ class SystemBridge:
         self._icon_cache: dict[str, str] = {}
         self._last_top_covered: bool | None = None
         self._last_running_sig: str = ""
+        self._picking_color: bool = False
 
     def get_icon_cached(self, target: str) -> str:
         clean = str(target or "").replace("\r", "").replace("\n", "").strip()
@@ -230,7 +242,8 @@ class SystemBridge:
     def _mouse_hook_thread(self) -> None:
         def proc(nCode, wParam, lParam):
             if nCode >= 0 and wParam in (WM_LBUTTONDOWN, WM_RBUTTONDOWN, WM_MBUTTONDOWN):
-                emit("global_mouse_down")
+                if not self._picking_color:
+                    emit("global_mouse_down")
             return user32.CallNextHookEx(None, nCode, wParam, lParam)
 
         cb = HOOKPROC(proc)
@@ -390,6 +403,42 @@ class SystemBridge:
                     "target": aid if aid.startswith(("http", "ms-")) else f"shell:AppsFolder\\{aid}",
                 })
             emit("start_apps", apps=clean)
+        elif action == "pick_screen_color":
+            field = str(msg.get("field") or "").strip()
+            if field in ("lightColor", "bgColor", "cardColor", "textColor", "accentColor"):
+                threading.Thread(target=self._pick_screen_color_worker, args=(field,), daemon=True).start()
+
+    def _pick_screen_color_worker(self, field: str) -> None:
+        self._picking_color = True
+        try:
+            # Wait for initial button click release + small settle delay
+            deadline = time.monotonic() + 20.0
+            while time.monotonic() < deadline and (user32.GetAsyncKeyState(0x01) & 0x8000):
+                time.sleep(0.015)
+            time.sleep(0.08)
+            while time.monotonic() < deadline and not self.stop_event.is_set():
+                if (user32.GetAsyncKeyState(0x1B) & 0x8000) or (user32.GetAsyncKeyState(0x02) & 0x8000):
+                    emit("screen_color_picked", field=field, color="", cancelled=True)
+                    return
+                if user32.GetAsyncKeyState(0x01) & 0x8000:
+                    pt = wintypes.POINT()
+                    if user32.GetCursorPos(ctypes.byref(pt)):
+                        hdc = user32.GetDC(0)
+                        try:
+                            bgr = gdi32.GetPixel(hdc, pt.x, pt.y)
+                        finally:
+                            user32.ReleaseDC(0, hdc)
+                        if bgr != 0xFFFFFFFF:
+                            r = bgr & 0xFF
+                            g = (bgr >> 8) & 0xFF
+                            b = (bgr >> 16) & 0xFF
+                            emit("screen_color_picked", field=field, color=f"#{r:02x}{g:02x}{b:02x}")
+                            return
+                time.sleep(0.015)
+            emit("screen_color_picked", field=field, color="", cancelled=True)
+        finally:
+            time.sleep(0.15)
+            self._picking_color = False
 
     def run(self) -> None:
         threading.Thread(target=self._mouse_hook_thread, daemon=True).start()

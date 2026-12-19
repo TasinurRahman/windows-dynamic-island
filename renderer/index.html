@@ -299,7 +299,7 @@
           </div>
 
           <div id="sub-colors" class="sub-pane">
-            <div class="section-row" style="margin-bottom:8px;">
+            <div class="section-row" style="margin-bottom:6px;">
               <span class="hud-sub">Theme Mode</span>
               <div class="mode-pills">
                 <button class="chip-btn island-theme-btn" data-theme="system-auto">Auto</button>
@@ -307,19 +307,41 @@
                 <button class="chip-btn island-theme-btn" data-theme="white-cherry">Light</button>
               </div>
             </div>
-            <div class="section-row" style="margin-bottom:8px;">
+            <div class="section-row" style="margin-bottom:6px;">
               <span class="hud-sub">Color Presets</span>
               <div id="island-color-presets" class="color-swatches"></div>
             </div>
-            <div class="section-row">
-              <span class="hud-sub">Custom &amp; Screen Dropper</span>
-              <div class="color-drop-controls">
-                <input type="color" id="island-bg-picker" title="Background Color" />
-                <button id="island-drop-bg" class="chip-btn" type="button">Drop BG</button>
-                <input type="color" id="island-accent-picker" title="Accent Color" />
-                <button id="island-drop-accent" class="chip-btn" type="button">Drop Accent</button>
+            <div class="color-grid-4">
+              <div class="color-item">
+                <span class="hud-sub">Side Light</span>
+                <div class="color-drop-controls">
+                  <input type="color" id="island-light-picker" title="Side Light Color" />
+                  <button id="island-drop-light" class="chip-btn" type="button" title="Click anywhere on screen (Chrome, Brave, Desktop)">Drop</button>
+                </div>
+              </div>
+              <div class="color-item">
+                <span class="hud-sub">Background</span>
+                <div class="color-drop-controls">
+                  <input type="color" id="island-bg-picker" title="Background Color" />
+                  <button id="island-drop-bg" class="chip-btn" type="button" title="Click anywhere on screen">Drop</button>
+                </div>
+              </div>
+              <div class="color-item">
+                <span class="hud-sub">Box / Cards</span>
+                <div class="color-drop-controls">
+                  <input type="color" id="island-card-picker" title="Box / Card Color" />
+                  <button id="island-drop-card" class="chip-btn" type="button" title="Click anywhere on screen">Drop</button>
+                </div>
+              </div>
+              <div class="color-item">
+                <span class="hud-sub">Text</span>
+                <div class="color-drop-controls">
+                  <input type="color" id="island-text-picker" title="Text Color" />
+                  <button id="island-drop-text" class="chip-btn" type="button" title="Click anywhere on screen">Drop</button>
+                </div>
               </div>
             </div>
+            <div id="dropper-hint" class="hud-sub hidden" style="margin-top:5px;color:var(--accent);">Click anywhere on screen (Chrome, Brave, Desktop) to pick color • Esc/Right-click to cancel</div>
           </div>
 
           <div id="sub-shelf" class="sub-pane">
