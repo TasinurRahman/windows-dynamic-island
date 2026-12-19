@@ -847,8 +847,12 @@ function renderAppSearchResults() {
     nm.textContent = a.name;
     const isP = pinnedTargets.has(a.target);
     const btn = document.createElement("button");
-    btn.className = "mini-link";
-    btn.textContent = isP ? "Unpin" : "Pin";
+    btn.className = "clip-btn" + (isP ? " pinned" : "");
+    btn.innerHTML = isP ? `${PIN_SVG} Pinned` : "Pin";
+    btn.style.display = "inline-flex";
+    btn.style.alignItems = "center";
+    btn.style.gap = "4px";
+    btn.title = isP ? "Click to Unpin" : "Pin to Apps Dock";
     btn.onclick = async () => {
       if (isP) {
         const existing = (currentSettings.pinnedApps || []).find((p) => p.target === a.target);
@@ -876,6 +880,11 @@ document.getElementById("btn-toggle-app-search").addEventListener("click", () =>
     window.islandAPI.setFocusable(true);
     setTimeout(() => document.getElementById("inp-app-search")?.focus(), 40);
   }
+  syncWindowBounds();
+});
+document.getElementById("btn-close-app-search")?.addEventListener("click", () => {
+  document.getElementById("app-search-drawer").classList.add("hidden");
+  document.getElementById("inp-app-search").value = "";
   syncWindowBounds();
 });
 document.getElementById("inp-app-search").addEventListener("input", renderAppSearchResults);

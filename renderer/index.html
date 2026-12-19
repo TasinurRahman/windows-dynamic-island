@@ -135,13 +135,16 @@
         <section id="tab-apps" class="tab-pane">
           <div class="section-row">
             <span class="section-title">Apps</span>
-            <div style="display:flex;gap:8px;align-items:center;">
-              <button id="btn-toggle-app-search" class="mini-link">+ Search &amp; Pin App</button>
-              <button id="btn-pin-app" class="mini-link">Browse .exe</button>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button id="btn-toggle-app-search" class="chip-btn">+ Search &amp; Pin App</button>
+              <button id="btn-pin-app" class="chip-btn">Browse .exe</button>
             </div>
           </div>
           <div id="app-search-drawer" class="app-search-drawer hidden">
-            <input id="inp-app-search" class="mini-search" type="text" placeholder="Search any app (e.g. WhatsApp, Telegram, Photoshop)..." />
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input id="inp-app-search" class="mini-search" type="text" style="margin-right:0;" placeholder="Search any app (e.g. WhatsApp, Telegram, Photoshop)..." />
+              <button id="btn-close-app-search" class="clip-btn" type="button" title="Close search">✕</button>
+            </div>
             <div id="app-search-results" class="scroll-list" style="height:105px;margin-top:5px;"></div>
           </div>
           <div id="apps-grid" class="apps-grid"></div>

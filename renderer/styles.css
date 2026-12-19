@@ -166,18 +166,8 @@ html, body {
   min-width: 260px;
 }
 
-.island.compact:hover {
-  transform: scale(1.015);
-  filter: brightness(1.05);
-}
-
-.island.compact.has-running-apps:hover {
-  min-width: 240px;
-}
-
-.island.compact.has-activity.has-running-apps:hover,
-.island.compact.has-multi.has-running-apps:hover {
-  min-width: 290px;
+.island.compact:not(.alert-open):hover {
+  filter: brightness(1.06);
 }
 
 .island.compact.alert-open {
