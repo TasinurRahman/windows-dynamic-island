@@ -389,6 +389,40 @@ html, body {
   transform: translate(2.5px, -1px);
 }
 
+.pill-eyes.mood-peace .eye-sclera {
+  height: 7px;
+  border-radius: 999px;
+  background: #d1fae5;
+  border-color: #10b981;
+}
+.pill-eyes.mood-peace .eye-pupil {
+  opacity: 0;
+}
+.pill-eyes.mood-peace .eye-lid-top {
+  height: 45%;
+  background: #10b981;
+  opacity: 0.35;
+}
+
+.island.charging-flash {
+  border-color: #10b981 !important;
+  animation: chargingGlowPulse 0.7s ease-in-out 3;
+}
+@keyframes chargingGlowPulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.14) drop-shadow(0 0 8px rgba(16, 185, 129, 0.55)); }
+}
+
+.drop-svg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.drop-svg-btn.picking {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 @keyframes eyeBounce {
   from { transform: translateY(0); }
   to { transform: translateY(-1.8px); }

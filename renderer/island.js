@@ -277,14 +277,35 @@ document.getElementById("island-card-picker")?.addEventListener("input", (e) => 
 document.getElementById("island-text-picker")?.addEventListener("input", (e) => {
   window.islandAPI.saveSettings({ theme: "custom", textColor: e.target.value });
 });
-function runIslandDropper(field) {
+let colorPickerOpen = false;
+let isPickingScreenColor = false;
+let colorPickerTimer = null;
+
+function markColorPickerOpen() {
+  colorPickerOpen = true;
+  clearTimeout(colorPickerTimer);
+  colorPickerTimer = setTimeout(() => { colorPickerOpen = false; }, 12000);
+}
+document.querySelectorAll('input[type="color"]').forEach((inp) => {
+  inp.addEventListener("pointerdown", markColorPickerOpen);
+  inp.addEventListener("focus", markColorPickerOpen);
+  inp.addEventListener("change", () => {
+    clearTimeout(colorPickerTimer);
+    colorPickerTimer = setTimeout(() => { colorPickerOpen = false; }, 350);
+  });
+});
+
+function runIslandDropper(field, btnId) {
+  isPickingScreenColor = true;
   document.getElementById("dropper-hint")?.classList.remove("hidden");
+  document.querySelectorAll(".drop-svg-btn").forEach((b) => b.classList.remove("picking"));
+  if (btnId) document.getElementById(btnId)?.classList.add("picking");
   window.islandAPI.sendBridge({ action: "pick_screen_color", field });
 }
-document.getElementById("island-drop-light")?.addEventListener("click", () => runIslandDropper("lightColor"));
-document.getElementById("island-drop-bg")?.addEventListener("click", () => runIslandDropper("bgColor"));
-document.getElementById("island-drop-card")?.addEventListener("click", () => runIslandDropper("cardColor"));
-document.getElementById("island-drop-text")?.addEventListener("click", () => runIslandDropper("textColor"));
+document.getElementById("island-drop-light")?.addEventListener("click", () => runIslandDropper("lightColor", "island-drop-light"));
+document.getElementById("island-drop-bg")?.addEventListener("click", () => runIslandDropper("bgColor", "island-drop-bg"));
+document.getElementById("island-drop-card")?.addEventListener("click", () => runIslandDropper("cardColor", "island-drop-card"));
+document.getElementById("island-drop-text")?.addEventListener("click", () => runIslandDropper("textColor", "island-drop-text"));
 
 let closeAnimTimer = null;
 function setExpanded(expand) {
@@ -860,9 +881,16 @@ document.getElementById("btn-pin-app").addEventListener("click", async () => {
 document.querySelectorAll(".qa-btn[data-open]").forEach((b) => {
   b.addEventListener("click", () => window.islandAPI.sendBridge({ action: "open_app", target: b.dataset.open }));
 });
+const BOLT_SVG = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#10b981" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`;
+const BAT_SVG = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="18" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/></svg>`;
+const WARN_SVG = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#f59e0b" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
+const CHECK_SVG = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#10b981" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>`;
+const WIFI_SVG = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>`;
+const CAM_SVG = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`;
+
 document.getElementById("qa-snip").addEventListener("click", async () => {
   const res = await window.islandAPI.quickSnip();
-  showTransientAlert({ icon: "📷", title: "Screenshot", desc: res.ok ? "Copied to clipboard" : "Snip failed", autoHideMs: 2800 });
+  showTransientAlert({ iconHtml: CAM_SVG, title: "Screenshot", desc: res.ok ? "Copied to clipboard" : "Snip failed", autoHideMs: 2800, isNotification: true });
 });
 document.getElementById("qa-lock").addEventListener("click", () => window.islandAPI.lockScreen());
 document.getElementById("qa-dark").addEventListener("click", async () => {
@@ -911,7 +939,9 @@ window.islandAPI.onBridgeEvent((evt) => {
       break;
 
     case "screen_color_picked":
+      isPickingScreenColor = false;
       document.getElementById("dropper-hint")?.classList.add("hidden");
+      document.querySelectorAll(".drop-svg-btn").forEach((b) => b.classList.remove("picking"));
       break;
 
     case "start_apps":
@@ -967,6 +997,7 @@ window.islandAPI.onBridgeEvent((evt) => {
       break;
 
     case "global_mouse_down":
+      if (colorPickerOpen || isPickingScreenColor) break;
       if (isExpanded && !isPinned && !mouseInsidePill) {
         setExpanded(false);
       }
@@ -1005,22 +1036,30 @@ window.islandAPI.onBridgeEvent((evt) => {
         if (prevCharging !== null && prevCharging !== s.charging) {
           if (s.charging) {
             window.soundFX?.playCharging();
-            showTransientAlert({ icon: "⚡", title: "Charging Started", desc: `Battery at ${s.battery_pct}%`, autoHideMs: 3600 });
+            setEyeMood("peace", 4200, false);
+            island.classList.remove("charging-flash");
+            void island.offsetWidth;
+            island.classList.add("charging-flash");
+            setTimeout(() => island.classList.remove("charging-flash"), 2300);
+            showTransientAlert({ iconHtml: BOLT_SVG, title: "Charging Started", desc: `Battery at ${s.battery_pct}%`, autoHideMs: 3600, isNotification: true });
           } else {
-            showTransientAlert({ icon: "🔋", title: "On Battery", desc: `${s.battery_pct}% remaining${remText}`, autoHideMs: 3200 });
+            setEyeMood(Math.random() < 0.5 ? "angry" : "cry", 3800, false);
+            showTransientAlert({ iconHtml: BAT_SVG, title: "On Battery", desc: `${s.battery_pct}% remaining${remText}`, autoHideMs: 3200, isNotification: true });
           }
         }
         prevCharging = s.charging;
 
         if (!s.charging && s.battery_pct <= 15 && !lowBatWarned) {
           lowBatWarned = true;
-          showTransientAlert({ icon: "⚠", title: "Low Battery", desc: `${s.battery_pct}% remaining — connect charger`, autoHideMs: 6000 });
+          setEyeMood("cry", 4200, false);
+          showTransientAlert({ iconHtml: WARN_SVG, title: "Low Battery", desc: `${s.battery_pct}% remaining — connect charger`, autoHideMs: 5500, isNotification: true });
         } else if (s.battery_pct > 20) {
           lowBatWarned = false;
         }
         if (s.charging && s.battery_pct === 100 && !fullBatWarned) {
           fullBatWarned = true;
-          showTransientAlert({ icon: "✅", title: "Fully Charged", desc: "Battery reached 100%", autoHideMs: 4000 });
+          setEyeMood("peace", 4200, false);
+          showTransientAlert({ iconHtml: CHECK_SVG, title: "Fully Charged", desc: "Battery reached 100%", autoHideMs: 4000, isNotification: true });
         } else if (s.battery_pct < 98) {
           fullBatWarned = false;
         }
@@ -1040,10 +1079,11 @@ window.islandAPI.onBridgeEvent((evt) => {
 
         if (prevWifiConnected !== null && prevWifiConnected !== n.wifi_connected) {
           showTransientAlert({
-            icon: n.wifi_connected ? "📶" : "✕",
+            iconHtml: WIFI_SVG,
             title: n.wifi_connected ? `Connected to ${n.ssid || "Wi-Fi"}` : "Wi-Fi Disconnected",
             desc: n.wifi_connected ? `Signal ${n.signal_pct ?? "--"}%` : "Check network connection",
             autoHideMs: 4000,
+            isNotification: true,
           });
         }
         prevWifiConnected = n.wifi_connected;
@@ -1125,8 +1165,9 @@ window.islandAPI.onBridgeEvent((evt) => {
         window.soundFX?.playNotification();
         setEyeMood("happy", 2600, false);
         if (!isExpanded) {
+          const appLogo = latest.app ? getAppLogoFallback(latest.app) : BELL_SVG;
           showTransientAlert({
-            iconHtml: BELL_SVG,
+            iconHtml: appLogo,
             title: `${latest.app || "Notification"} • ${latest.title}`,
             desc: latest.body || "",
             autoHideMs: (currentSettings.notificationDurationSec || 5) * 1000,
