@@ -781,6 +781,7 @@ function getMediaLogoSvg(appId, title) {
 const KEEP_DEFAULT_APP_IDS = new Set(["brave", "chrome", "vscode", "terminal", "explorer"]);
 
 let startAppsCatalog = [];
+const requestedDockIcons = new Set();
 
 function renderAppsDock() {
   const grid = document.getElementById("apps-grid");
@@ -788,6 +789,16 @@ function renderAppsDock() {
   const pinned = currentSettings.pinnedApps || [];
   const hiddenDefaults = new Set(currentSettings.hiddenDefaultApps || []);
   const filtered = installedApps.filter((a) => KEEP_DEFAULT_APP_IDS.has(a.id) && !hiddenDefaults.has(a.id));
+  const missingDock = [];
+  for (const p of pinned) {
+    if (p.target && !customIcons[p.target] && !p.icon && !requestedDockIcons.has(p.target)) {
+      requestedDockIcons.add(p.target);
+      missingDock.push(p.target);
+    }
+  }
+  if (missingDock.length) {
+    window.islandAPI.sendBridge({ action: "get_app_icons_batch", targets: missingDock });
+  }
   const all = [
     ...filtered,
     ...pinned.map((p) => ({ ...p, custom: true, icon: customIcons[p.target] || p.icon })),
@@ -806,9 +817,12 @@ function renderAppsDock() {
       img.src = `data:image/png;base64,${app.icon}`;
       btn.appendChild(img);
     } else {
-      const wrap = document.createElement("div");
-      wrap.innerHTML = getAppLogoFallback(app.name || app.id);
-      btn.appendChild(wrap.firstElementChild);
+      const known = getRealAppLogoHtml(app.name || app.id, "");
+      if (known) {
+        const wrap = document.createElement("div");
+        wrap.innerHTML = known;
+        if (wrap.firstElementChild) btn.appendChild(wrap.firstElementChild);
+      }
     }
     const label = document.createElement("span");
     label.textContent = app.name;

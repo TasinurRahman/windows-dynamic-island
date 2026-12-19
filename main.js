@@ -159,6 +159,10 @@ function startSystemBridge(cmdIdx = 0) {
         sendToRenderer("bridge-event", evt);
         if (evt.type === "bridge_ready") {
           sendBridgeCommand({ action: "get_state" });
+          const pinnedTargets = (currentSettings.pinnedApps || []).map((p) => p.target).filter(Boolean);
+          if (pinnedTargets.length) {
+            sendBridgeCommand({ action: "get_app_icons_batch", targets: pinnedTargets });
+          }
           if (IS_SMOKE) {
             setTimeout(() => {
               console.log("SMOKE_OK");
