@@ -390,18 +390,19 @@ html, body {
 }
 
 .pill-eyes.mood-peace .eye-sclera {
-  height: 7px;
-  border-radius: 999px;
-  background: #d1fae5;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
   border-color: #10b981;
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.65);
 }
 .pill-eyes.mood-peace .eye-pupil {
-  opacity: 0;
+  transform: translate(0px, -1px);
 }
-.pill-eyes.mood-peace .eye-lid-top {
-  height: 45%;
-  background: #10b981;
-  opacity: 0.35;
+.pill-eyes.mood-peace .eye-lid-bottom {
+  height: 40%;
+  background: #111318;
+  border-radius: 50% 50% 0 0;
 }
 
 .island.charging-flash {
@@ -690,25 +691,25 @@ html, body {
   animation: contentReveal 0.25s var(--spring);
 }
 
-/* Simple dark notification box with clean white text */
+/* Clean notification box using user's theme / custom text & background colors */
 .alert-banner.notif-dark-contrast,
 .alert-banner.notif-light-contrast {
-  background: rgba(14, 15, 20, 0.94);
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.14);
+  background: var(--card-bg);
+  color: var(--text);
+  border-color: var(--border);
 }
 .alert-banner.notif-dark-contrast .alert-title,
 .alert-banner.notif-light-contrast .alert-title {
-  color: #ffffff;
+  color: var(--text);
 }
 .alert-banner.notif-dark-contrast .alert-desc,
 .alert-banner.notif-light-contrast .alert-desc {
-  color: #d1d5db;
+  color: var(--muted);
 }
 .alert-banner.notif-dark-contrast .alert-icon,
 .alert-banner.notif-light-contrast .alert-icon {
-  background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+  color: var(--text);
 }
 
 .alert-icon {

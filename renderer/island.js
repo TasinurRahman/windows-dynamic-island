@@ -470,6 +470,12 @@ window.islandAPI.onCursorPos(({ dx, dy }) => {
 });
 
 window.islandAPI.onOutsideClick(() => {
+  if (isPickingScreenColor) return;
+  if (colorPickerOpen) {
+    colorPickerOpen = false;
+    clearTimeout(colorPickerTimer);
+    return;
+  }
   if (isExpanded && !isPinned) {
     setExpanded(false);
   }
@@ -478,9 +484,9 @@ window.islandAPI.onOutsideClick(() => {
 // Compact Activity
 function refreshCompactActivity() {
   const activities = [];
-  if (mediaPlaying && mediaTitle) activities.push({ id: "media", label: `♪ ${mediaTitle.slice(0, 16)}` });
-  if (focusRunning) activities.push({ id: "timer", label: `⏱ ${compactTimerBadge.textContent}` });
-  if (activeDownloads.length) activities.push({ id: "more", label: `↓ ${activeDownloads[0].name.slice(0, 14)}` });
+  if (mediaPlaying && mediaTitle) activities.push({ id: "media", label: mediaTitle.slice(0, 16) });
+  if (focusRunning) activities.push({ id: "timer", label: `Timer ${compactTimerBadge.textContent}` });
+  if (activeDownloads.length) activities.push({ id: "more", label: `DL ${activeDownloads[0].name.slice(0, 14)}` });
 
   if (activities.length > 1) {
     multiActivityBar.classList.remove("hidden");
@@ -893,9 +899,10 @@ document.getElementById("qa-snip").addEventListener("click", async () => {
   showTransientAlert({ iconHtml: CAM_SVG, title: "Screenshot", desc: res.ok ? "Copied to clipboard" : "Snip failed", autoHideMs: 2800, isNotification: true });
 });
 document.getElementById("qa-lock").addEventListener("click", () => window.islandAPI.lockScreen());
+const THEME_SVG = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"/></svg>`;
 document.getElementById("qa-dark").addEventListener("click", async () => {
   const res = await window.islandAPI.toggleDarkMode();
-  if (res.ok) showTransientAlert({ icon: "🌗", title: "Windows Theme", desc: res.light ? "Switched to Light Mode" : "Switched to Dark Mode", autoHideMs: 2600 });
+  if (res.ok) showTransientAlert({ iconHtml: THEME_SVG, title: "Windows Theme", desc: res.light ? "Switched to Light Mode" : "Switched to Dark Mode", autoHideMs: 2600, isNotification: true });
 });
 
 function fmtTime(sec) {
@@ -1197,9 +1204,10 @@ document.getElementById("rng-brightness").addEventListener("input", (e) => {
 });
 
 // Weather
+const SUN_SVG = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fbbf24" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`;
 async function refreshWeather(force = false) {
   const w = await window.islandAPI.getWeather(force);
-  document.getElementById("weather-icon").textContent = w.icon || "☀";
+  document.getElementById("weather-icon").innerHTML = SUN_SVG;
   document.getElementById("weather-temp").textContent = `${w.temp_c}°C`;
   document.getElementById("weather-desc").textContent = w.desc || "Offline";
   document.getElementById("weather-city").textContent = w.city ? `• ${w.city}` : "";
@@ -1350,7 +1358,7 @@ function renderClipboard() {
     row.className = "list-row";
     const span = document.createElement("span");
     span.className = "row-text";
-    span.textContent = (item.pinned ? "📌 " : "") + item.text;
+    span.textContent = (item.pinned ? "[Pinned] " : "") + item.text;
     span.title = item.text;
 
     const pinB = document.createElement("button");
@@ -1431,10 +1439,11 @@ function renderDownloads(payload) {
   if (completed.length) {
     window.soundFX?.playComplete();
     showTransientAlert({
-      icon: "✅",
+      iconHtml: CHECK_SVG,
       title: "Download Complete",
       desc: `${completed[0].name} (${fmtBytes(completed[0].bytes)})`,
       autoHideMs: 4500,
+      isNotification: true,
     });
   }
   const list = document.getElementById("dl-list");

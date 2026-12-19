@@ -50,6 +50,8 @@ if (!IS_SMOKE) {
 
 let mainWindow = null;
 let settingsWindow = null;
+let dropperWindow = null;
+let dropperFollowTimer = null;
 let tray = null;
 let bridgeProc = null;
 let isQuitting = false;
@@ -142,6 +144,7 @@ function startSystemBridge(cmdIdx = 0) {
           continue;
         }
         if (evt.type === "screen_color_picked") {
+          stopDropperOverlay();
           if (evt.color && evt.field) {
             const patch = { theme: "custom", [evt.field]: evt.color };
             if (evt.field === "lightColor") patch.accentColor = evt.color;
@@ -272,6 +275,45 @@ function createWindow() {
   mainWindow.on("closed", () => {
     mainWindow = null;
   });
+}
+
+function startDropperOverlay() {
+  stopDropperOverlay();
+  const pt = screen.getCursorScreenPoint();
+  dropperWindow = new BrowserWindow({
+    x: Math.round(pt.x + 12),
+    y: Math.round(pt.y - 34),
+    width: 34,
+    height: 34,
+    frame: false,
+    transparent: true,
+    alwaysOnTop: true,
+    skipTaskbar: true,
+    resizable: false,
+    focusable: false,
+    hasShadow: false,
+    backgroundColor: "#00000000",
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
+  });
+  dropperWindow.setAlwaysOnTop(true, "screen-saver");
+  dropperWindow.setIgnoreMouseEvents(true);
+  dropperWindow.loadFile(path.join(__dirname, "renderer", "dropper.html"));
+  dropperFollowTimer = setInterval(() => {
+    if (!dropperWindow || dropperWindow.isDestroyed()) return;
+    const p = screen.getCursorScreenPoint();
+    dropperWindow.setPosition(Math.round(p.x + 12), Math.round(p.y - 34), false);
+  }, 16);
+}
+
+function stopDropperOverlay() {
+  if (dropperFollowTimer) {
+    clearInterval(dropperFollowTimer);
+    dropperFollowTimer = null;
+  }
+  if (dropperWindow && !dropperWindow.isDestroyed()) {
+    dropperWindow.close();
+  }
+  dropperWindow = null;
 }
 
 function openSettingsWindow() {
@@ -445,6 +487,9 @@ function registerIpc() {
   ipcMain.handle("bridge-command", (_evt, payload) => {
     if (!payload || typeof payload !== "object" || !ALLOWED_BRIDGE_ACTIONS.has(payload.action)) {
       return false;
+    }
+    if (payload.action === "pick_screen_color") {
+      startDropperOverlay();
     }
     return sendBridgeCommand(payload);
   });
