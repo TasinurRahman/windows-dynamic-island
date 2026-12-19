@@ -667,8 +667,16 @@ function isDarkAppearance() {
 function showTransientAlert({ icon, iconHtml, title, desc, actions = [], autoHideMs = 4500, isNotification = false }) {
   clearTimeout(alertAutoHideTimer);
   alertVisible = true;
-  if (iconHtml) alertIcon.innerHTML = iconHtml;
-  else alertIcon.textContent = icon || "•";
+  if (iconHtml) {
+    alertIcon.innerHTML = iconHtml;
+    alertIcon.classList.remove("hidden");
+  } else if (icon) {
+    alertIcon.textContent = icon;
+    alertIcon.classList.remove("hidden");
+  } else {
+    alertIcon.innerHTML = "";
+    alertIcon.classList.add("hidden");
+  }
   alertTitle.textContent = title || "";
   alertDesc.textContent = desc || "";
   alertActions.innerHTML = "";
@@ -719,6 +727,29 @@ const FALLBACK_LOGOS = {
   vlc: `<svg viewBox="0 0 24 24"><path fill="#ff6d00" d="M12 2l5 16H7z"/><rect x="5" y="18" width="14" height="3" rx="1" fill="#e65100"/></svg>`,
   player: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#ff1e4d"/><polygon points="10,8 17,12 10,16" fill="#fff"/></svg>`,
 };
+
+function getRealAppLogoHtml(appName, b64Icon) {
+  if (typeof b64Icon === "string" && /^[A-Za-z0-9+/=]+$/.test(b64Icon)) {
+    return `<img src="data:image/png;base64,${b64Icon}" alt="" />`;
+  }
+  const q = String(appName || "").trim().toLowerCase();
+  if (!q) return "";
+  for (const a of runningApps) {
+    if (a.icon && a.name && (a.name.toLowerCase().includes(q) || q.includes(a.name.toLowerCase()))) {
+      return `<img src="data:image/png;base64,${a.icon}" alt="" />`;
+    }
+  }
+  for (const a of installedApps) {
+    const ic = a.icon || customIcons[a.target];
+    if (ic && a.name && (a.name.toLowerCase().includes(q) || q.includes(a.name.toLowerCase()))) {
+      return `<img src="data:image/png;base64,${ic}" alt="" />`;
+    }
+  }
+  for (const key of Object.keys(FALLBACK_LOGOS)) {
+    if (q.includes(key)) return FALLBACK_LOGOS[key];
+  }
+  return "";
+}
 
 function getAppLogoFallback(nameOrId) {
   const raw = String(nameOrId || "").trim();
@@ -1177,10 +1208,14 @@ window.islandAPI.onBridgeEvent((evt) => {
         window.soundFX?.playNotification();
         setEyeMood("happy", 2600, false);
         if (!isExpanded) {
-          const appLogo = latest.app ? getAppLogoFallback(latest.app) : BELL_SVG;
+          const appLogo = getRealAppLogoHtml(latest.app, latest.app_icon);
+          const sameTitle = latest.app && latest.title && latest.app.trim().toLowerCase() === latest.title.trim().toLowerCase();
+          const notifTitle = sameTitle
+            ? latest.title
+            : (latest.app ? `${latest.app} • ${latest.title}` : (latest.title || "Notification"));
           showTransientAlert({
             iconHtml: appLogo,
-            title: `${latest.app || "Notification"} • ${latest.title}`,
+            title: notifTitle,
             desc: latest.body || "",
             autoHideMs: (currentSettings.notificationDurationSec || 5) * 1000,
             isNotification: true,

@@ -697,6 +697,12 @@ html, body {
   font-size: 13px;
   flex-shrink: 0;
 }
+.alert-icon img {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  object-fit: contain;
+}
 
 .alert-body { flex: 1; min-width: 0; }
 .alert-title { font-size: 11px; font-weight: 700; color: var(--accent); }

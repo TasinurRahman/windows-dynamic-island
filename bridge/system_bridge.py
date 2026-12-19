@@ -313,8 +313,14 @@ class SystemBridge:
             if init_hist:
                 emit("notif_history", items=init_hist)
             if new_notifs:
+                enriched = []
+                for nf in new_notifs:
+                    item = dict(nf)
+                    if not item.get("app_icon"):
+                        item["app_icon"] = self._resolve_media_app_icon(item.get("app", ""))
+                    enriched.append(item)
                 ps_data = dict(ps_data or {})
-                ps_data["notifs"] = new_notifs
+                ps_data["notifs"] = enriched
                 ps_data["notif_status"] = "ok"
             emit("system_hud", sys=sys_data, net=net_data, media=ps_data)
             self._push_running_apps()
