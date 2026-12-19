@@ -60,14 +60,14 @@ html, body {
   border: 1.5px solid var(--border);
   box-shadow: none;
   transition:
-    width 0.24s cubic-bezier(0.22, 1.18, 0.36, 1),
-    max-height 0.24s cubic-bezier(0.22, 1.18, 0.36, 1),
-    border-radius 0.22s cubic-bezier(0.22, 1.18, 0.36, 1),
-    padding 0.18s ease,
-    transform 0.22s cubic-bezier(0.22, 1.18, 0.36, 1),
-    opacity 0.16s ease,
-    background-color 0.25s ease,
-    color 0.25s ease;
+    width 0.12s cubic-bezier(0.22, 1.12, 0.36, 1),
+    max-height 0.12s cubic-bezier(0.22, 1.12, 0.36, 1),
+    border-radius 0.12s cubic-bezier(0.22, 1.12, 0.36, 1),
+    padding 0.1s ease,
+    transform 0.12s cubic-bezier(0.22, 1.12, 0.36, 1),
+    opacity 0.1s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
   overflow: hidden;
 }
 
@@ -149,7 +149,9 @@ html, body {
 }
 
 .island.compact {
-  width: 146px;
+  width: fit-content;
+  min-width: 146px;
+  max-width: 340px;
   max-height: 36px;
   min-height: 32px;
   border-radius: 999px;
@@ -157,11 +159,11 @@ html, body {
 }
 
 .island.compact.has-activity {
-  width: 230px;
+  min-width: 210px;
 }
 
 .island.compact.has-multi {
-  width: 290px;
+  min-width: 260px;
 }
 
 .island.compact:hover {
@@ -170,16 +172,17 @@ html, body {
 }
 
 .island.compact.has-running-apps:hover {
-  width: 268px;
+  min-width: 240px;
 }
 
 .island.compact.has-activity.has-running-apps:hover,
 .island.compact.has-multi.has-running-apps:hover {
-  width: 324px;
+  min-width: 290px;
 }
 
 .island.compact.alert-open {
   width: min(380px, calc(100vw - 16px));
+  max-width: none;
   max-height: 140px;
   border-radius: var(--radius);
   padding: 8px 13px;
@@ -190,12 +193,12 @@ html, body {
   max-height: 460px;
   border-radius: var(--radius);
   padding: 11px 14px 13px;
-  animation: macOpenMorph 0.24s cubic-bezier(0.22, 1.18, 0.36, 1);
+  animation: macOpenMorph 0.13s cubic-bezier(0.22, 1.12, 0.36, 1);
 }
 
 .island.closing .expanded-panel {
   opacity: 0;
-  transform: translateY(-6px) scale(0.92);
+  transform: translateY(-6px) scale(0.94);
   pointer-events: none;
 }
 
@@ -208,8 +211,8 @@ html, body {
   position: relative;
   z-index: 3;
   transform-origin: top center;
-  transition: opacity 0.12s ease, transform 0.16s cubic-bezier(0.32, 0.72, 0, 1);
-  animation: macContentIn 0.2s cubic-bezier(0.22, 1.16, 0.36, 1) 0.02s both;
+  transition: opacity 0.08s ease, transform 0.1s cubic-bezier(0.32, 0.72, 0, 1);
+  animation: macContentIn 0.11s cubic-bezier(0.22, 1.12, 0.36, 1) both;
 }
 
 .island.drag-over {

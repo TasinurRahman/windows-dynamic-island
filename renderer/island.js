@@ -71,8 +71,9 @@ function syncWindowBounds() {
 }
 
 const ro = new ResizeObserver(() => {
+  if (isExpanded || island.classList.contains("closing")) return;
   clearTimeout(resizeLockTimer);
-  resizeLockTimer = setTimeout(syncWindowBounds, 16);
+  resizeLockTimer = setTimeout(syncWindowBounds, 32);
 });
 ro.observe(island);
 
@@ -260,13 +261,13 @@ function setExpanded(expand) {
   isExpanded = expand;
   clearTimeout(closeAnimTimer);
   if (expand) {
+    window.islandAPI.resizeIsland(544, 464);
     island.classList.remove("compact", "closing", "alert-open", "auto-hidden");
     island.classList.add("expanded");
     expandedPanel.classList.remove("hidden");
     window.islandAPI.setIgnoreMouse(false);
     window.islandAPI.setFocusable(true);
     window.soundFX?.playExpand();
-    syncWindowBounds();
     updateAutoHideVisibility();
   } else {
     isPinned = false;
@@ -283,7 +284,7 @@ function setExpanded(expand) {
         syncWindowBounds();
         updateAutoHideVisibility();
       }
-    }, 150);
+    }, 95);
   }
 }
 

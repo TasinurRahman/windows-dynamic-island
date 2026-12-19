@@ -245,16 +245,16 @@ function createWindow() {
     }
   });
 
-  let hardenTimer = null;
-  const reharden = () => {
+  const keepTransparent = () => {
     if (!mainWindow || mainWindow.isDestroyed()) return;
     mainWindow.setBackgroundColor("#00000000");
-    clearTimeout(hardenTimer);
-    hardenTimer = setTimeout(() => hardenFramelessWindow(mainWindow, false), 120);
   };
-  mainWindow.on("show", reharden);
-  mainWindow.on("focus", reharden);
-  mainWindow.on("blur", reharden);
+  mainWindow.on("show", () => {
+    keepTransparent();
+    hardenFramelessWindow(mainWindow, false);
+  });
+  mainWindow.on("focus", keepTransparent);
+  mainWindow.on("blur", keepTransparent);
 
   mainWindow.loadFile(path.join(__dirname, "renderer", "index.html"));
   mainWindow.on("closed", () => {
