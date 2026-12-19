@@ -176,10 +176,10 @@ function sendBridgeCommand(payload) {
   return false;
 }
 
-function computeIslandBounds(_contentW, contentH) {
+function computeIslandBounds(contentW, contentH) {
   const display = screen.getPrimaryDisplay();
   const area = display.workArea;
-  const winW = Math.min(area.width - 8, 560);
+  const winW = Math.min(area.width - 8, Math.max(168, Math.round((contentW || 152) + 16)));
   const winH = Math.min(area.height - 8, Math.max(44, Math.round((contentH || 34) + 12)));
 
   if (typeof currentSettings.customX === "number" && typeof currentSettings.customY === "number") {
@@ -235,7 +235,8 @@ function createWindow() {
   });
 
   mainWindow.once("ready-to-show", () => {
-    hardenFramelessWindow(mainWindow);
+    mainWindow.setBackgroundColor("#00000000");
+    hardenFramelessWindow(mainWindow, true);
     mainWindow.setAlwaysOnTop(true, "screen-saver");
     mainWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
     mainWindow.setIgnoreMouseEvents(true, { forward: true });
@@ -243,6 +244,17 @@ function createWindow() {
       mainWindow.showInactive();
     }
   });
+
+  let hardenTimer = null;
+  const reharden = () => {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    mainWindow.setBackgroundColor("#00000000");
+    clearTimeout(hardenTimer);
+    hardenTimer = setTimeout(() => hardenFramelessWindow(mainWindow, false), 120);
+  };
+  mainWindow.on("show", reharden);
+  mainWindow.on("focus", reharden);
+  mainWindow.on("blur", reharden);
 
   mainWindow.loadFile(path.join(__dirname, "renderer", "index.html"));
   mainWindow.on("closed", () => {
